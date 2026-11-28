@@ -26,6 +26,13 @@ export default function AboutPage() {
     window.scrollTo(0, 0);
     document.documentElement.classList.remove('is-loading');
 
+    // Set page SEO title and description
+    document.title = "About Squaareten Construction — Our Legacy & Vision";
+    const metaDescription = document.querySelector('meta[name="description"]');
+    if (metaDescription) {
+      metaDescription.setAttribute('content', 'Learn about Squaareten Construction Pvt Ltd, founded in 2014 by Er. S. P. Karuppiah. Leading premium civil construction, structural engineering, and luxury villa developers in Madurai.');
+    }
+
     // Refresh ScrollTrigger after DOM has settled to ensure correct trigger positions
     const timer = setTimeout(() => {
       ScrollTrigger.refresh();
@@ -53,14 +60,6 @@ export default function AboutPage() {
       </main>
 
       <Footer />
-      {window.myConsoleErrors && window.myConsoleErrors.length > 0 && (
-        <div id="crash-debugger" style={{ position: 'fixed', bottom: 0, left: 0, right: 0, height: '30vh', background: 'red', color: 'white', zIndex: 99999, overflow: 'scroll', padding: '20px' }}>
-          <h3>CRASH LOGS:</h3>
-          {window.myConsoleErrors.map((err, i) => (
-            <pre key={i}>{err}</pre>
-          ))}
-        </div>
-      )}
     </div>
   );
 }

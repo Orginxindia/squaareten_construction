@@ -9,6 +9,7 @@ import ProjectGallery from '../components/ProjectGallery';
 import WhyInvest from '../components/WhyInvest';
 import DocumentModal from '../components/DocumentModal';
 import CTASection from '../components/CTASection';
+import karuppiahNagarBrochurePdf from '../assets/KARUPPIAH NAGAR LAYOUT FINAL UPDATED (27-07-2026).pdf';
 
 export default function KaruppiahNagarPage() {
   const [activePhase, setActivePhase] = useState(2); // Set default to Phase 2 to match mockup
@@ -19,12 +20,29 @@ export default function KaruppiahNagarPage() {
   }, []);
 
   const handleDownloadBrochure = () => {
-    const link = document.createElement('a');
-    link.href = '/assets/karuppiah-nagar-layout.pdf';
-    link.download = 'Karuppiah_Nagar_Layout_Plan.pdf';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const fileUrl = karuppiahNagarBrochurePdf;
+    const fileName = 'KARUPPIAH NAGAR LAYOUT FINAL UPDATED (27-07-2026).pdf';
+
+    fetch(fileUrl)
+      .then((res) => res.blob())
+      .then((blob) => {
+        const blobUrl = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = blobUrl;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(blobUrl);
+      })
+      .catch(() => {
+        const link = document.createElement('a');
+        link.href = fileUrl;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      });
   };
 
   return (

@@ -1,124 +1,159 @@
 /* ============================================================
    CURSOR — Custom Premium Cursor (Desktop Only)
+   Direct DOM version with zero React re-renders on mousemove
+   Runs at full display refresh rate with smooth trailing follower
    ============================================================ */
-import { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
+import { useEffect, useRef } from 'react';
 
 export default function CustomCursor() {
   const dotRef = useRef(null);
   const circleRef = useRef(null);
-  const [isVisible, setIsVisible] = useState(false);
-  const [isHovering, setIsHovering] = useState(false);
-  const [isClicking, setIsClicking] = useState(false);
 
   useEffect(() => {
-    // Skip on touch devices or small screens
+    // Only enable on desktop with fine mouse pointer
     const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
     const isMobile = window.innerWidth < 1024;
-    if (isTouch || isMobile) return;
+    const hasFinePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
 
-    // Add class to body to hide default cursor
+    if (isTouch || isMobile || !hasFinePointer) {
+      return;
+    }
+
+    const dot = dotRef.current;
+    const circle = circleRef.current;
+    if (!dot || !circle) return;
+
+    // Add class to html & body
+    document.documentElement.classList.add('has-custom-cursor');
     document.body.classList.add('has-custom-cursor');
 
-    // Create inline styles for cursors dynamically or rely on base.css / theme-toggle.css styles
-    const style = document.createElement('style');
-    style.id = 'custom-cursor-style';
-    style.textContent = `
-      .cursor-dot {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 6px;
-        height: 6px;
-        background: var(--color-accent);
-        border-radius: 50%;
-        pointer-events: none;
-        z-index: 99999;
-        transform: translate(-50%, -50%);
-        will-change: transform;
-      }
-      
-      .cursor-circle {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 36px;
-        height: 36px;
-        border: 1px solid var(--color-accent);
-        border-radius: 50%;
-        pointer-events: none;
-        z-index: 99998;
-        transform: translate(-50%, -50%);
-        will-change: transform;
-        opacity: 0.4;
-        transition: 
-          width 0.3s var(--ease-out-expo),
-          height 0.3s var(--ease-out-expo),
-          opacity 0.3s var(--ease-out-expo),
-          border-color 0.3s var(--ease-out-expo);
-      }
-      
-      .cursor-circle.is-hovering {
-        width: 56px;
-        height: 56px;
-        opacity: 0.6;
-        border-color: var(--color-accent-light);
-      }
-      
-      .cursor-circle.is-clicking {
-        width: 28px;
-        height: 28px;
-        opacity: 0.8;
-      }
+    // Create inline styles for cursors dynamically
+    let style = document.getElementById('custom-cursor-style');
+    if (!style) {
+      style = document.createElement('style');
+      style.id = 'custom-cursor-style';
+      style.textContent = `
+        @media (pointer: fine) {
+          html.has-custom-cursor,
+          html.has-custom-cursor body,
+          html.has-custom-cursor a,
+          html.has-custom-cursor button,
+          html.has-custom-cursor [role="button"],
+          html.has-custom-cursor .btn {
+            cursor: none !important;
+          }
+          html.has-custom-cursor input,
+          html.has-custom-cursor textarea,
+          html.has-custom-cursor select {
+            cursor: text !important;
+          }
+        }
+        
+        .cursor-dot {
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 7px;
+          height: 7px;
+          background: #c9a86a;
+          border-radius: 50%;
+          pointer-events: none !important;
+          z-index: 100000;
+          transform: translate(-50%, -50%);
+          will-change: transform;
+          opacity: 0;
+          transition: opacity 0.2s ease;
+          box-shadow: 0 0 8px rgba(201, 168, 106, 0.8);
+        }
+        
+        .cursor-circle {
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 38px;
+          height: 38px;
+          border: 1.5px solid rgba(201, 168, 106, 0.55);
+          border-radius: 50%;
+          pointer-events: none !important;
+          z-index: 99999;
+          transform: translate(-50%, -50%);
+          will-change: transform;
+          opacity: 0;
+          transition: 
+            width 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+            height 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+            opacity 0.25s ease,
+            border-color 0.25s ease,
+            background-color 0.25s ease;
+        }
+        
+        .cursor-circle.is-hovering {
+          width: 56px;
+          height: 56px;
+          opacity: 0.8 !important;
+          border-color: #e5c98e;
+          background-color: rgba(201, 168, 106, 0.08);
+        }
+        
+        .cursor-circle.is-clicking {
+          width: 26px;
+          height: 26px;
+          opacity: 0.95 !important;
+          border-color: #ffd700;
+          background-color: rgba(201, 168, 106, 0.2);
+        }
+      `;
+      document.head.appendChild(style);
+    }
 
-      body.has-custom-cursor,
-      body.has-custom-cursor * {
-        cursor: none !important;
-      }
-    `;
-    document.head.appendChild(style);
+    let mouseX = -100;
+    let mouseY = -100;
+    let circleX = -100;
+    let circleY = -100;
+    let isInitialized = false;
+    let rafId = null;
 
-    let mouseX = null;
-    let mouseY = null;
-    let circleX = null;
-    let circleY = null;
-
+    // Direct synchronous transform on mouse move for zero lag
     const onMouseMove = (e) => {
-      const isFirstMove = mouseX === null;
       mouseX = e.clientX;
       mouseY = e.clientY;
-      
-      if (isFirstMove) {
+
+      if (!isInitialized) {
         circleX = mouseX;
         circleY = mouseY;
-        if (circleRef.current) {
-          gsap.set(circleRef.current, { x: circleX, y: circleY });
-        }
+        isInitialized = true;
+        dot.style.opacity = '1';
+        circle.style.opacity = '0.5';
       }
-      
-      setIsVisible(true);
-      // Dot follows immediately
-      if (dotRef.current) {
-        gsap.set(dotRef.current, { x: mouseX, y: mouseY });
+
+      dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%)`;
+      if (dot.style.opacity !== '1') {
+        dot.style.opacity = '1';
+      }
+      if (circle.style.opacity === '0') {
+        circle.style.opacity = '0.5';
       }
     };
 
-    const tickerCallback = () => {
-      if (mouseX === null || circleX === null) return;
-      circleX += (mouseX - circleX) * 0.15;
-      circleY += (mouseY - circleY) * 0.15;
-      if (circleRef.current) {
-        gsap.set(circleRef.current, { x: circleX, y: circleY });
+    // RAF loop for smooth trailing follower ring
+    const render = () => {
+      if (isInitialized) {
+        circleX += (mouseX - circleX) * 0.18;
+        circleY += (mouseY - circleY) * 0.18;
+        circle.style.transform = `translate3d(${circleX}px, ${circleY}px, 0) translate(-50%, -50%)`;
       }
+      rafId = requestAnimationFrame(render);
     };
 
-    // Global listener for hover targets (delegated)
+    // Delegated hover detection without React state changes
     const onMouseOver = (e) => {
       const target = e.target;
       if (target && target.closest) {
-        const isInteractive = target.closest('a, button, .btn, .carousel__arrow, .carousel__dot, .service-card, .navbar__link, [data-hover-cursor]');
+        const isInteractive = target.closest(
+          'a, button, .btn, .carousel__arrow, .carousel__dot, .service-card, .navbar__link, [data-hover-cursor], .plots-showcase__tab-btn, [role="button"]'
+        );
         if (isInteractive) {
-          setIsHovering(true);
+          circle.classList.add('is-hovering');
         }
       }
     };
@@ -126,66 +161,64 @@ export default function CustomCursor() {
     const onMouseOut = (e) => {
       const target = e.target;
       if (target && target.closest) {
-        const isInteractive = target.closest('a, button, .btn, .carousel__arrow, .carousel__dot, .service-card, .navbar__link, [data-hover-cursor]');
+        const isInteractive = target.closest(
+          'a, button, .btn, .carousel__arrow, .carousel__dot, .service-card, .navbar__link, [data-hover-cursor], .plots-showcase__tab-btn, [role="button"]'
+        );
         if (isInteractive) {
-          setIsHovering(false);
+          circle.classList.remove('is-hovering');
         }
       }
     };
 
-    const onMouseDown = () => setIsClicking(true);
-    const onMouseUp = () => setIsClicking(false);
-    const onMouseLeave = () => {
-      setIsVisible(false);
-      gsap.to([dotRef.current, circleRef.current], { opacity: 0, duration: 0.2 });
+    const onMouseDown = () => circle.classList.add('is-clicking');
+    const onMouseUp = () => circle.classList.remove('is-clicking');
+
+    const onMouseLeaveDoc = () => {
+      dot.style.opacity = '0';
+      circle.style.opacity = '0';
     };
-    const onMouseEnter = () => {
-      if (mouseX !== null) {
-        setIsVisible(true);
-        gsap.to(dotRef.current, { opacity: 1, duration: 0.2 });
-        gsap.to(circleRef.current, { opacity: 0.4, duration: 0.2 });
+
+    const onMouseEnterDoc = () => {
+      if (isInitialized) {
+        dot.style.opacity = '1';
+        circle.style.opacity = '0.5';
       }
     };
 
-    window.addEventListener('mousemove', onMouseMove);
-    window.addEventListener('mouseover', onMouseOver);
-    window.addEventListener('mouseout', onMouseOut);
-    window.addEventListener('mousedown', onMouseDown);
-    window.addEventListener('mouseup', onMouseUp);
-    document.addEventListener('mouseleave', onMouseLeave);
-    document.addEventListener('mouseenter', onMouseEnter);
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
+    window.addEventListener('mouseover', onMouseOver, { passive: true });
+    window.addEventListener('mouseout', onMouseOut, { passive: true });
+    window.addEventListener('mousedown', onMouseDown, { passive: true });
+    window.addEventListener('mouseup', onMouseUp, { passive: true });
+    document.addEventListener('mouseleave', onMouseLeaveDoc);
+    document.addEventListener('mouseenter', onMouseEnterDoc);
 
-    gsap.ticker.add(tickerCallback);
+    rafId = requestAnimationFrame(render);
 
     return () => {
+      document.documentElement.classList.remove('has-custom-cursor');
       document.body.classList.remove('has-custom-cursor');
-      const addedStyle = document.getElementById('custom-cursor-style');
-      if (addedStyle) addedStyle.remove();
+      const s = document.getElementById('custom-cursor-style');
+      if (s) s.remove();
 
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('mouseover', onMouseOver);
       window.removeEventListener('mouseout', onMouseOut);
       window.removeEventListener('mousedown', onMouseDown);
       window.removeEventListener('mouseup', onMouseUp);
-      document.removeEventListener('mouseleave', onMouseLeave);
-      document.removeEventListener('mouseenter', onMouseEnter);
+      document.removeEventListener('mouseleave', onMouseLeaveDoc);
+      document.removeEventListener('mouseenter', onMouseEnterDoc);
 
-      gsap.ticker.remove(tickerCallback);
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+      }
     };
-  }, []);
+  }, []); // Run ONCE on mount, NEVER teardown on hover/click!
 
   return (
     <>
-      <div
-        ref={dotRef}
-        className="cursor-dot"
-        style={{ display: isVisible ? 'block' : 'none' }}
-      />
-      <div
-        ref={circleRef}
-        className={`cursor-circle ${isHovering ? 'is-hovering' : ''} ${isClicking ? 'is-clicking' : ''}`}
-        style={{ display: isVisible ? 'block' : 'none' }}
-      />
+      <div ref={dotRef} className="cursor-dot" />
+      <div ref={circleRef} className="cursor-circle" />
     </>
   );
 }

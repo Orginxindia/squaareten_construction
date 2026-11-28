@@ -3,6 +3,7 @@
    Full 5-step wizard with rate calculations
    ============================================================ */
 import { useState, useCallback, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 
 // Rate tables
@@ -42,6 +43,7 @@ const interiorOptions = [
 ];
 
 export default function AIEstimator({ isOpen, onClose }) {
+  const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState(0);
   const [plotSize, setPlotSize] = useState(1500);
   const [projectType, setProjectType] = useState('residential');
@@ -285,13 +287,25 @@ export default function AIEstimator({ isOpen, onClose }) {
                 })}
               </div>
 
-              <a
-                href="#contact"
+              <button
+                type="button"
                 className="btn btn--primary"
-                onClick={() => { closeModal(); }}
+                onClick={() => {
+                  closeModal();
+                  if (window.location.pathname === '/') {
+                    const contactEl = document.querySelector('#contact');
+                    if (contactEl) {
+                      contactEl.scrollIntoView({ behavior: 'smooth' });
+                    } else {
+                      window.location.hash = 'contact';
+                    }
+                  } else {
+                    navigate('/#contact');
+                  }
+                }}
               >
                 Book Free Consultation
-              </a>
+              </button>
             </div>
             <div className="estimator__nav" style={{ marginTop: 'var(--space-lg)' }}>
               <button type="button" className="btn btn--outline estimator__prev" onClick={goPrev}>← Modify</button>

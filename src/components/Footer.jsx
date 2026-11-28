@@ -2,11 +2,38 @@
    FOOTER — Site Footer
    ============================================================ */
 import { Link, useLocation } from 'react-router-dom';
+import karuppiahNagarBrochurePdf from '../assets/KARUPPIAH NAGAR LAYOUT FINAL UPDATED (27-07-2026).pdf';
 
 export default function Footer() {
   const location = useLocation();
   const isHomePage = location.pathname === '/' || location.pathname === '/index.html';
   const homePrefix = isHomePage ? '' : '/';
+
+  const handleBrochureDownload = (e) => {
+    e.preventDefault();
+    const fileUrl = karuppiahNagarBrochurePdf;
+    const fileName = 'KARUPPIAH NAGAR LAYOUT FINAL UPDATED (27-07-2026).pdf';
+    fetch(fileUrl)
+      .then((res) => res.blob())
+      .then((blob) => {
+        const blobUrl = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = blobUrl;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(blobUrl);
+      })
+      .catch(() => {
+        const link = document.createElement('a');
+        link.href = fileUrl;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      });
+  };
 
   return (
     <footer className="footer" id="footer">
@@ -39,7 +66,7 @@ export default function Footer() {
               <Link to="/projects/residential" className="footer__link">Residential</Link>
               <Link to="/projects/commercial" className="footer__link">Commercial</Link>
               <Link to="/projects/residential" className="footer__link">Villa Construction</Link>
-              <Link to="/projects/interiors" className="footer__link">Renovation</Link>
+              <Link to="/projects/renovation" className="footer__link">Renovation</Link>
               <Link to="/projects/interiors" className="footer__link">Interior Design</Link>
               <Link to="/projects/consulting" className="footer__link">Turnkey Solutions</Link>
             </div>
@@ -79,7 +106,9 @@ export default function Footer() {
           </div>
         </div>
         <div className="footer__bottom">
-          <p className="footer__copyright">© 2024 Squaareten Construction Pvt Ltd. All rights reserved.</p>
+          <p className="footer__copyright">
+            © 2024 Squaareten Construction Pvt Ltd. All rights reserved. | Developed and managed by <a href="https://orginx.in" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--color-accent)', textDecoration: 'underline' }}>orginx.in</a>
+          </p>
           <div className="footer__bottom-links">
             <a href="#" className="footer__bottom-link">Privacy Policy</a>
             <a href="#" className="footer__bottom-link">Terms of Service</a>
@@ -114,7 +143,7 @@ export default function Footer() {
           </div>
 
           <div className="footer__contact-right">
-            <a href="/assets/brochure.pdf" download className="footer__btn-brochure" style={{ marginRight: '12px' }}>
+            <a href={karuppiahNagarBrochurePdf} onClick={handleBrochureDownload} download="KARUPPIAH NAGAR LAYOUT FINAL UPDATED (27-07-2026).pdf" className="footer__btn-brochure" style={{ marginRight: '12px' }}>
               <span>DOWNLOAD BROCHURE</span>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />

@@ -28,7 +28,7 @@ const dropdownCategories = [
   {
     title: 'Strategic Consulting',
     description: 'Expert advisory for construction planning, feasibility, and project strategy.',
-    path: '/projects/consulting',
+    path: '/consultancy',
     items: ['Construction Advisory', 'Project Planning', 'Interior Consulting', 'Development Consulting'],
   },
   {

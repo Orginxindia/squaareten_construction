@@ -3,6 +3,7 @@
    Keyword-matching FAQ engine with conversation flow
    ============================================================ */
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 // Knowledge Base
 const kb = [
@@ -29,6 +30,7 @@ const fallback = {
 };
 
 export default function AIAssistant({ onOpenEstimator }) {
+  const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [chips, setChips] = useState([]);
@@ -103,13 +105,17 @@ export default function AIAssistant({ onOpenEstimator }) {
       return;
     }
     if (text === 'Go to Contact' || text === 'Book Consultation') {
-      const contactEl = document.querySelector('#contact');
-      if (contactEl) {
-        contactEl.scrollIntoView({ behavior: 'smooth' });
-      } else {
-        window.location.hash = 'contact';
-      }
       setIsOpen(false);
+      if (window.location.pathname === '/') {
+        const contactEl = document.querySelector('#contact');
+        if (contactEl) {
+          contactEl.scrollIntoView({ behavior: 'smooth' });
+        } else {
+          window.location.hash = 'contact';
+        }
+      } else {
+        navigate('/#contact');
+      }
       return;
     }
     if (text === 'WhatsApp Us') {
@@ -117,7 +123,8 @@ export default function AIAssistant({ onOpenEstimator }) {
       return;
     }
     if (text === 'View Projects') {
-      window.location.href = '/projects';
+      navigate('/projects');
+      setIsOpen(false);
       return;
     }
 

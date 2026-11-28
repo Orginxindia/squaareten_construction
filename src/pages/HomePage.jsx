@@ -2,7 +2,7 @@
    HOMEPAGE
    Composes the core sections and manages the onboarding/boot cycle
    ============================================================ */
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Onboarding from '../components/Onboarding';
 import Navbar from '../components/Navbar';
 import Hero from '../components/Hero';
@@ -19,6 +19,14 @@ import AIEstimator from '../components/AIEstimator';
 export default function HomePage({ isEstimatorOpen, setIsEstimatorOpen }) {
   const [onboardingComplete, setOnboardingComplete] = useState(false);
 
+  useEffect(() => {
+    document.title = "Squaareten Construction Pvt Ltd — Building Excellence, Shaping Futures";
+    const metaDescription = document.querySelector('meta[name="description"]');
+    if (metaDescription) {
+      metaDescription.setAttribute('content', 'Squaareten Construction Pvt Ltd delivers premium residential, commercial, and turnkey construction solutions. Award-winning craftsmanship with modern design excellence in Madurai.');
+    }
+  }, []);
+
   return (
     <>
       {/* Onboarding Loader Screen */}
@@ -29,14 +37,18 @@ export default function HomePage({ isEstimatorOpen, setIsEstimatorOpen }) {
         <Navbar isVisible={onboardingComplete} />
         <main>
           <Hero isReady={onboardingComplete} onOpenEstimator={() => setIsEstimatorOpen(true)} />
-          <FutureProjects />
-          <PlotsShowcase />
-          <TamilNaduExplorer />
-          <FranchiseCTA />
-          <Testimonials />
-          <Contact />
+          {onboardingComplete && (
+            <>
+              <FutureProjects />
+              <PlotsShowcase />
+              <TamilNaduExplorer />
+              <FranchiseCTA />
+              <Testimonials />
+              <Contact />
+            </>
+          )}
         </main>
-        <Footer />
+        {onboardingComplete && <Footer />}
       </div>
 
       {/* Estimator Modal */}

@@ -8,153 +8,18 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import { getProjects } from '../lib/projectStore';
 
 gsap.registerPlugin(ScrollTrigger);
 
-/* ── Project Data ────────────────────────────────────── */
-const projectsData = [
-  // ── Residential Projects ──────────────────────────────
-  {
-    id: 'maha-groups-residence',
-    name: 'Maha Groups - Residence',
-    location: 'Thathaneri, Madurai',
-    category: 'residential',
-    status: 'Completed',
-    img: '/assets/images/project-maha-1.jpg',
-    description: 'A premium contemporary double-story residential design combining horizontal wood-look accents, concrete textures, and custom geometric facade elements.',
-    area: '6,800 sq.ft',
-    year: '2026',
-  },
-  {
-    id: 'sunrise-residences',
-    name: 'Sunrise Residences',
-    location: 'Nagudi, Aranthangi',
-    category: 'residential',
-    status: 'Completed',
-    img: '/assets/images/project-nagudi-main.jpg',
-    description: 'Modern 2 BHK residential home featuring a spacious veranda, dedicated vehicle parking, and landscaped gardening space.',
-    area: '1,600 sq.ft',
-    year: '2024',
-  },
-  {
-    id: 'heritage-revival',
-    name: 'Modern Duplex Residence',
-    location: 'Thanjavur, Tamil Nadu',
-    category: 'residential',
-    status: 'Completed',
-    img: '/assets/images/project-duplex-main.jpg',
-    description: 'A premium 3 BHK modern duplex residence featuring textured stone wall cladding, a spacious glass balcony, and bespoke interiors.',
-    area: '3,200 sq.ft',
-    year: '2024',
-  },
-  {
-    id: 'thirupaalai-residence',
-    name: 'Thirupaalai Residence',
-    location: 'Thirupaalai, Madurai',
-    category: 'residential',
-    status: 'Ongoing',
-    img: '/assets/images/thirupaalai-image-1.jpeg',
-    description: 'A modern contemporary premium residential project under construction in Madurai featuring latest finishes and high-end architecture.',
-    progress: 45,
-    phase: 'Interior Finishing',
-    expectedCompletion: 'March 2027',
-  },
-  {
-    id: 'sandhaipettai-residence',
-    name: 'Sandhaipettai Residence',
-    location: 'Sandhaipettai, Madurai',
-    category: 'residential',
-    status: 'Completed',
-    img: '/assets/images/sandhaipettai-image-1.jpeg',
-    description: 'A premium residential project under construction in Madurai featuring modern architectural planning and engineering.',
-    area: '4,200 sq.ft',
-    year: '2026',
-  },
-
-  // ── Commercial Projects ───────────────────────────────
-  {
-    id: 'mahatma-global-gateway',
-    name: 'Mahatma Global Gateway',
-    location: 'Madurai, Tamil Nadu',
-    category: 'commercial',
-    status: 'Completed',
-    img: '/assets/images/school-image-1.jpeg',
-    description: 'Engineering consultancy and comprehensive interior work execution for Mahatma Global Gateway in Madurai.',
-    area: 'School Campus',
-    year: '2025',
-  },
-  {
-    id: 'abi-and-co-home-appliances',
-    name: 'Abi & Co - Home Appliances',
-    location: 'Bypass Road, Madurai',
-    category: 'commercial',
-    categories: ['commercial', 'interiors'],
-    status: 'Completed',
-    img: '/assets/images/abi-exterior-1.jpg',
-    description: 'A premium double-story commercial showroom and retail space featuring custom spatial layouts, glass glazing facade, and modular display interiors.',
-    area: '4,500 sq.ft',
-    year: '2026',
-  },
-
-  // ── Interior Projects ─────────────────────────────────
-  {
-    id: 'bonitaa-hair-skin-care',
-    name: 'Bonitaa Hair & Skin Care - Madurai',
-    location: 'Madurai Bypass Road, Tamil Nadu',
-    category: 'interiors',
-    status: 'Completed',
-    img: '/assets/images/bonita-image-1.jpeg',
-    description: 'A premium salon and wellness space designed and executed with modern interiors, elegant finishes, and a customer-focused experience.',
-    area: 'Multiple Outlets',
-    year: '2026',
-  },
-  {
-    id: 'bonitaa-tiruvallur',
-    name: 'Bonitaa Hair & Skin Care - Tiruvallur',
-    location: 'Tiruvallur District, Tamil Nadu',
-    category: 'interiors',
-    status: 'Ongoing',
-    img: '/assets/images/bonitaa-tiruvallur-1.jpeg',
-    description: 'Ongoing interior project for a new franchise branch of Bonitaa featuring premium clinical layout, consulting areas, and advanced design execution.',
-    progress: 35,
-    phase: 'Layout Partitioning',
-    expectedCompletion: 'November 2026',
-  },
-  {
-    id: 'swimming-pool-mannadimangalam',
-    name: 'Swimming Pool at Mannadimangalam',
-    location: 'Mannadimangalam, Madurai',
-    category: 'interiors',
-    status: 'Completed',
-    img: '/assets/images/pool-image-1.jpeg',
-    description: 'A premium concrete swimming pool construction featuring custom filtration, blue mosaic tile finishing, and integrated lighting.',
-    area: '1,200 sq.ft',
-    year: '2024',
-  },
-
-  // ── Plots & Developments ──────────────────────────────
-  {
-    id: 'karuppiah-nagar',
-    name: 'Karuppiah Nagar',
-    location: 'Kovilpapakudi, Madurai',
-    category: 'plots',
-    status: 'Ongoing',
-    img: '/assets/images/karuppiah-nagar-brochure-banner.jpg',
-    description: 'DTCP-Approved premium residential plots in Kovilpapakudi, Madurai. Features 30 & 40 ft wide roads, underground drainage, street lights, water connection, and 100% clear titles.',
-    plotArea: '1,200 – 2,400 sq.ft',
-    approval: 'DTCP Approved',
-    price: 'Starting ₹15 Lakhs',
-    progress: 60,
-    phase: 'Plot Development',
-    expectedCompletion: 'December 2026',
-  },
-];
 
 const categories = [
   { id: 'residential', label: 'Residential', path: '/projects/residential' },
   { id: 'interiors', label: 'Interior', path: '/projects/interiors' },
   { id: 'commercial', label: 'Commercial', path: '/projects/commercial' },
+  { id: 'renovation', label: 'Renovation', path: '/projects/renovation' },
   { id: 'plots', label: 'Plots', path: '/projects/plots' },
+  { id: 'videos', label: 'Videos', path: '/projects/videos' },
 ];
 
 const statusFilters = [
@@ -373,6 +238,8 @@ export default function ProjectsPage({ category }) {
   const resolvedCategory = category || 'residential';
   const [activeCategory, setActiveCategory] = useState(resolvedCategory);
   const [activeStatus, setActiveStatus] = useState('all');
+  const [projectsList, setProjectsList] = useState([]);
+  
   const heroRef = useRef(null);
   const categoriesRef = useRef(null);
   const explorerRef = useRef(null);
@@ -392,14 +259,31 @@ export default function ProjectsPage({ category }) {
     }
   }, [category]);
 
+  // Load projects list on mount and set SEO tags
+  useEffect(() => {
+    setProjectsList(getProjects());
+    
+    // Set dynamic SEO document title and description
+    document.title = "Elite Projects Portfolio — Squaareten Construction";
+    const metaDescription = document.querySelector('meta[name="description"]');
+    if (metaDescription) {
+      metaDescription.setAttribute('content', 'Explore Squaareten Construction projects portfolio. Award-winning residential constructions, commercial buildings, luxury interiors, and plots in Kovilpapakudi, Madurai.');
+    }
+  }, []);
+
   // Filter projects by active category + status
   const filteredProjects = useMemo(
-    () => projectsData.filter(p => {
+    () => projectsList.filter(p => {
+      if (activeCategory === 'videos') {
+        const hasVideos = p.videos && p.videos.length > 0;
+        const matchStatus = activeStatus === 'all' || p.status === activeStatus;
+        return hasVideos && matchStatus;
+      }
       const matchCategory = p.category === activeCategory || (p.categories && p.categories.includes(activeCategory));
       const matchStatus = activeStatus === 'all' || p.status === activeStatus;
       return matchCategory && matchStatus;
     }),
-    [activeCategory, activeStatus]
+    [projectsList, activeCategory, activeStatus]
   );
 
   // Scroll to top on mount
@@ -407,6 +291,14 @@ export default function ProjectsPage({ category }) {
     window.scrollTo(0, 0);
     document.documentElement.classList.remove('is-loading');
   }, []);
+
+  // Refresh ScrollTrigger when category, status, or filtered projects change to recalculate pinning offsets
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      ScrollTrigger.refresh();
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [activeCategory, activeStatus, filteredProjects]);
 
   // ── Hero animations (on mount) ───────────────────────
   useEffect(() => {
@@ -769,7 +661,60 @@ export default function ProjectsPage({ category }) {
             </div>
 
             <div className="projects-grid" key={activeCategory}>
-              {filteredProjects.length > 0 ? (
+              {activeCategory === 'videos' ? (
+                (() => {
+                  const allVideos = [];
+                  filteredProjects.forEach(p => {
+                    if (p.videos) {
+                      p.videos.forEach((vid, idx) => {
+                        allVideos.push({
+                          videoUrl: vid,
+                          project: p,
+                          title: `${p.name} - Walkthrough ${idx + 1}`
+                        });
+                      });
+                    }
+                  });
+                  if (allVideos.length === 0) {
+                    return (
+                      <div className="projects-empty">
+                        <div className="projects-empty__icon">🎥</div>
+                        <h3 className="projects-empty__heading">Coming Soon</h3>
+                        <p className="projects-empty__text">
+                          Project walkthrough videos will be available shortly.
+                        </p>
+                      </div>
+                    );
+                  }
+                  return allVideos.map((item, idx) => (
+                    <article key={idx} className="project-card project-card--video" style={{ overflow: 'hidden', cursor: 'default' }} onClick={(e) => e.stopPropagation()}>
+                      <div className="project-card__image-wrap" style={{ position: 'relative', aspectRatio: '16/9', overflow: 'hidden', borderRadius: '4px' }}>
+                        <video 
+                          src={item.videoUrl} 
+                          controls 
+                          preload="metadata" 
+                          playsInline 
+                          style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                        />
+                      </div>
+                      <div className="project-card__body" style={{ paddingTop: '1.25rem' }}>
+                        <h3 className="project-card__name" style={{ fontSize: '1.1rem', marginBottom: '0.4rem', color: '#FFFFFF' }}>
+                          {item.project.name}
+                        </h3>
+                        <div className="project-card__location" style={{ fontSize: '0.85rem', color: 'rgba(255,255,255,0.5)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <LocationPin />
+                          {item.project.location}
+                        </div>
+                      </div>
+                      <div className="project-card__action" style={{ marginTop: '1rem', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+                        <Link to={`/projects/${item.project.id}`} className="project-card__link" style={{ color: '#C9A96E', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                          View Project Details <ArrowRight />
+                        </Link>
+                      </div>
+                    </article>
+                  ));
+                })()
+              ) : filteredProjects.length > 0 ? (
                 filteredProjects.map((project, index) => (
                   <ProjectCard
                     key={project.id}

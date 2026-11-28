@@ -4,6 +4,7 @@
 import { useState } from 'react';
 import { useScrollReveal } from '../hooks/useScrollReveal';
 import { emailConfig } from '../config/emailConfig';
+import { addEnquiry } from '../lib/enquiryStore';
 
 export default function Contact() {
   const infoRef = useScrollReveal('fade-left');
@@ -23,17 +24,30 @@ export default function Contact() {
     formDataPayload.append("from_name", "Squaare Ten Constructions website");
 
     try {
-      const response = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        body: formDataPayload
+      // Record submission in enquiries database (local + Supabase)
+      await addEnquiry({
+        type: 'contact',
+        name: formDataPayload.get("name"),
+        email: formDataPayload.get("email"),
+        phone: formDataPayload.get("phone") || '',
+        message: formDataPayload.get("message")
       });
-      const data = await response.json();
-      if (data.success) {
-        setFormSubmitted(true);
-        e.target.reset();
-      } else {
-        setSubmitError(data.message || "Something went wrong. Please try again.");
+
+      // If Web3Forms key is configured, forward email notification
+      const isWeb3KeyConfigured = emailConfig.web3FormsKey && emailConfig.web3FormsKey !== "YOUR_WEB3FORMS_ACCESS_KEY";
+      if (isWeb3KeyConfigured) {
+        try {
+          await fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            body: formDataPayload
+          });
+        } catch (mailErr) {
+          console.warn("Web3Forms email delivery notice:", mailErr);
+        }
       }
+
+      setFormSubmitted(true);
+      e.target.reset();
     } catch (error) {
       console.error("Contact form error:", error);
       setSubmitError("Failed to submit message. Please check your connection.");
