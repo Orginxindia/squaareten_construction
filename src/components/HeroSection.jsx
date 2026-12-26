@@ -144,7 +144,7 @@ export default function HeroSection({ activePhase = 1, onOpenDownloadModal }) {
           <div className="kn-hero__header-left">
             <span className="kn-hero__breadcrumbs">Home &gt; Projects &gt; Plots &amp; Lands</span>
             <span className="kn-hero__header-badge-pill">DTCP Approved Layout</span>
-            <h1 className="kn-hero__header-title" style={{ background: 'none', webkitTextFillColor: 'initial', webkitBackgroundClip: 'initial' }}>
+            <h1 className="kn-hero__header-title" style={{ background: 'none', WebkitTextFillColor: 'initial', WebkitBackgroundClip: 'initial' }}>
               {projectTitle} <br />
               <span>{phaseText}</span>
             </h1>

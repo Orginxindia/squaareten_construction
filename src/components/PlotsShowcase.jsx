@@ -3,10 +3,11 @@ import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import BonitaPortfolioModal from './BonitaPortfolioModal';
+import karuppiahNagarPhase2Img from '../assets/Karuppiah Nagar Phase 02.jpg';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// 4 Slides with complete metadata and tab linkage
+// 5 Slides with complete metadata and tab linkage
 const SHOWCASE_SLIDES = [
   {
     id: 'bonitaa-corporate-office',
@@ -29,8 +30,18 @@ const SHOWCASE_SLIDES = [
     badgeText: 'Explore Layout'
   },
   {
-    id: 'we-design-your-home',
+    id: 'karuppiah-nagar-phase-02',
     num: '03',
+    tabLabel: 'Karuppiah Nagar Phase 2',
+    tabBadge: 'New Plots',
+    img: karuppiahNagarPhase2Img,
+    alt: 'Karuppiah Nagar Phase 02 — Premium Residential Plots for Sale, Podhumbu II Bit Village, Madurai North',
+    path: '/projects/karuppiah-nagar',
+    badgeText: 'Explore Phase 2'
+  },
+  {
+    id: 'we-design-your-home',
+    num: '04',
     tabLabel: 'We Design Your Home',
     tabBadge: 'Turnkey Design',
     img: '/assets/images/banner-we-design-your-home.jpg',
@@ -40,7 +51,7 @@ const SHOWCASE_SLIDES = [
   },
   {
     id: 'we-are-hiring-engineer',
-    num: '04',
+    num: '05',
     tabLabel: 'We Are Hiring',
     tabBadge: 'Careers',
     img: '/assets/images/banner-we-are-hiring.jpg',
@@ -50,8 +61,8 @@ const SHOWCASE_SLIDES = [
   }
 ];
 
-// 30-second interval for automatic slideshow rotation
-const SLIDE_INTERVAL_MS = 30000;
+// 5-second interval for automatic slideshow rotation
+const SLIDE_INTERVAL_MS = 5000;
 
 export default function PlotsShowcase() {
   const sectionRef = useRef(null);
@@ -60,7 +71,7 @@ export default function PlotsShowcase() {
   const [isBonitaModalOpen, setIsBonitaModalOpen] = useState(false);
   const touchStartX = useRef(null);
 
-  // 30-second automatic slideshow rotation (resets when slide changes manually)
+  // 5-second automatic slideshow rotation (resets when slide changes manually)
   useEffect(() => {
     if (isPaused || isBonitaModalOpen) return;
 
@@ -345,7 +356,7 @@ export default function PlotsShowcase() {
               type="button"
               onClick={() => setIsPaused(prev => !prev)}
               className="plots-showcase__control-btn"
-              title={isPaused ? 'Resume 30-second automatic slideshow' : 'Pause automatic rotation'}
+              title={isPaused ? 'Resume 5-second automatic slideshow' : 'Pause automatic rotation'}
             >
               {isPaused ? (
                 <>
@@ -360,7 +371,7 @@ export default function PlotsShowcase() {
                     <rect x="6" y="4" width="4" height="16" />
                     <rect x="14" y="4" width="4" height="16" />
                   </svg>
-                  <span>30s Auto</span>
+                  <span>5s Auto</span>
                 </>
               )}
             </button>
