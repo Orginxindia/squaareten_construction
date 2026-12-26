@@ -924,8 +924,9 @@
 
 .kn-docs__grid {
   display: grid;
-  grid-template-columns: 1fr;
-  max-width: 420px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-xl);
+  max-width: 880px;
   margin: 0 auto;
 }
 
@@ -1006,10 +1007,16 @@
   border-radius: var(--radius-xl);
   padding: var(--space-3xl);
   max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
   width: 100%;
   text-align: center;
   position: relative;
   animation: kn-slide-up 0.4s var(--ease-out-expo);
+}
+
+.kn-modal--wide {
+  max-width: 620px;
 }
 
 .kn-modal__close {
@@ -1058,6 +1065,13 @@
   background: rgba(201, 169, 110, 0.04);
   border-radius: var(--radius-lg);
   margin-bottom: var(--space-xl);
+}
+
+.kn-modal__preview-img {
+  width: 100%;
+  max-height: 55vh;
+  object-fit: contain;
+  border-radius: var(--radius-md);
 }
 
 .kn-modal__preview span {
@@ -1210,6 +1224,7 @@
 
   .kn-docs__grid {
     grid-template-columns: 1fr;
+    max-width: 420px;
   }
 
   .kn-location__map {
